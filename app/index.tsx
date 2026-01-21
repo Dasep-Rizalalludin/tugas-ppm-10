@@ -1,4 +1,4 @@
-import { SafeAreaView } from "react-native-safe-area-context";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
 import {
   ScrollView,
   StyleSheet,
@@ -6,33 +6,43 @@ import {
   useWindowDimensions,
   View,
 } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 const BREAKPOINTS = {
   tablet: 768,
+  largeTablet: 1024,
 };
 
 const featureCards = [
   {
     title: "Dashboard",
     description: "Ringkasan singkat performa bisnis Anda.",
+    icon: "chart-box",
   },
   {
     title: "Calendar",
     description: "Atur jadwal meeting dan to-do secara terstruktur.",
+    icon: "calendar-month",
   },
   {
     title: "Tasks",
     description: "Lacak progres tugas tim secara real-time.",
+    icon: "check-circle-outline",
   },
   {
     title: "Messages",
     description: "Komunikasi cepat antar anggota tim.",
+    icon: "email",
   },
 ];
 
 export default function HomeScreen() {
-  const { width } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
+  const isPortrait = height > width;
+  const isLandscape = width > height;
   const isTablet = width >= BREAKPOINTS.tablet;
+  const isLargeTablet = width >= BREAKPOINTS.largeTablet;
+  const iconSize = isLargeTablet ? 48 : isTablet ? 40 : 32;
 
   return (
     <SafeAreaView style={styles.safeArea}>
@@ -42,11 +52,11 @@ export default function HomeScreen() {
           isTablet ? styles.containerTablet : styles.containerMobile,
         ]}
       >
-        <View style={[styles.hero, isTablet ? styles.heroTablet : styles.heroMobile]}>
-          <Text style={styles.overline}>{isTablet ? "Tablet" : "Mobile"} View</Text>
+        <View style={[styles.hero, isTablet ? styles.heroTablet : styles.heroMobile, isLandscape && styles.heroLandscape]}>
+          <Text style={styles.overline}>{isLandscape ? "Landscape" : "Portrait"} - {isTablet ? "Tablet" : "Mobile"} View</Text>
           <Text style={styles.title}>Dashboard Responsive</Text>
           <Text style={styles.subtitle}>
-            Contoh layout yang otomatis menyesuaikan tampilan tablet & ponsel.
+            Selamat datang di Dasep Project!
           </Text>
         </View>
 
@@ -54,6 +64,7 @@ export default function HomeScreen() {
           style={[
             styles.cardGrid,
             isTablet ? styles.cardGridTablet : styles.cardGridMobile,
+            isLandscape && styles.cardGridLandscape,
           ]}
         >
           {featureCards.map((card) => (
@@ -64,6 +75,12 @@ export default function HomeScreen() {
                 isTablet ? styles.cardTablet : styles.cardMobile,
               ]}
             >
+              <MaterialCommunityIcons
+                name={card.icon as any}
+                size={iconSize}
+                color="#8AB4FF"
+                style={styles.cardIcon}
+              />
               <Text style={styles.cardTitle}>{card.title}</Text>
               <Text style={styles.cardDesc}>{card.description}</Text>
             </View>
@@ -142,6 +159,10 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     padding: 20,
     backgroundColor: "#162544",
+    alignItems: "flex-start",
+  },
+  cardIcon: {
+    marginBottom: 12,
   },
   cardMobile: {
     width: "100%",
@@ -159,5 +180,16 @@ const styles = StyleSheet.create({
     color: "#B8C6E3",
     fontSize: 14,
     lineHeight: 20,
+  },
+  heroLandscape: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    padding: 16,
+  },
+  cardGridLandscape: {
+    flexDirection: "row",
+    gap: 12,
+    justifyContent: "flex-start",
   },
 });
